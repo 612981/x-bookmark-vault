@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/commandpalette.tsx","./src/components/dropcard.tsx","./src/components/sakugabutton.tsx","./src/components/sakugatoggle.tsx","./src/components/sitefavicon.tsx","./src/data/dropspart1.ts","./src/data/dropspart2.ts","./src/data/dropspart3.ts","./src/data/vaultindex.ts","./src/lib/sakugafx.ts"],"version":"5.8.3"}
