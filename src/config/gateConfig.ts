@@ -2,7 +2,9 @@ export interface GateAccount {
   id: string;
   displayName: string;
   handle: string;
+  screenName: string;
   url: string;
+  intentUrl: string;
   avatar: string;
   bio: string;
   verified: boolean;
@@ -11,29 +13,41 @@ export interface GateAccount {
 export const GATE_CONFIG = {
   requiredPostUrl: 'https://x.com/Forhanvv/status/2132010250152911198',
 
+  requiredPostPreview: {
+    authorName: 'Forha',
+    authorHandle: '@Forhanvv',
+    authorAvatar: '/forhanvv-avatar.jpg',
+    excerpt:
+      'this is a f*cking goldmine of every viral site X ever bookmarked — 364 sites across 12 topics (AI, 4K streaming, UI motion kits, OSINT + opt-in 18+ vault).',
+  },
+
   accounts: [
     {
-      id: 'account-1',
+      id: 'forhanvv',
+      displayName: 'Forha',
+      handle: '@Forhanvv',
+      screenName: 'Forhanvv',
+      url: 'https://x.com/Forhanvv',
+      intentUrl: 'https://x.com/intent/follow?screen_name=Forhanvv',
+      avatar: '/forhanvv-avatar.jpg',
+      bio: 'Curated viral X tools & drops',
+      verified: true,
+    },
+    {
+      id: 'itsawful911',
       displayName: 'awful',
       handle: '@itsawful911',
+      screenName: 'itsawful911',
       url: 'https://x.com/itsawful911',
+      intentUrl: 'https://x.com/intent/follow?screen_name=itsawful911',
       avatar: '/awful-avatar.png',
       bio: 'gaming hacks · AI models explorer · Solo Dev',
       verified: true,
     },
-    {
-      id: 'account-2',
-      displayName: 'Forha',
-      handle: '@Forhanvv',
-      url: 'https://x.com/Forhanvv',
-      avatar: '/forhanvv-avatar.jpg',
-      bio: 'Follow @Forhanvv on X to unlock',
-      verified: true,
-    },
   ] as [GateAccount, GateAccount],
 
-  storageKey: 'bookmark_vault_unlocked_v1',
-  followStorageKey: 'bookmark_vault_follows_v1',
+  storageKey: 'bookmark_vault_unlocked_v2',
+  followStorageKey: 'bookmark_vault_follows_v2',
 } as const;
 
 const STATUS_URL_REGEX =
@@ -53,14 +67,14 @@ export interface PostValidationResult {
 export function validatePastedPostUrl(input: string): PostValidationResult {
   const trimmed = input.trim();
   if (!trimmed) {
-    return { valid: false, reason: 'Paste the X / Twitter post link to continue.' };
+    return { valid: false, reason: 'Paste the link to the X post you came from.' };
   }
 
   const inputId = extractPostStatusId(trimmed);
   if (!inputId) {
     return {
       valid: false,
-      reason: 'Enter a valid post URL (e.g. https://x.com/Forhanvv/status/...).',
+      reason: 'That does not look like a valid X post link.',
     };
   }
 
@@ -70,13 +84,13 @@ export function validatePastedPostUrl(input: string): PostValidationResult {
     if (requiredId && inputId !== requiredId) {
       return {
         valid: false,
-        reason: 'That link does not match the required post. Click "Open Post" and paste its URL.',
+        reason: 'No resource is tied to this link.',
       };
     }
     if (!requiredId && trimmed.toLowerCase() !== required.toLowerCase()) {
       return {
         valid: false,
-        reason: 'That link does not match the required post URL.',
+        reason: 'No resource is tied to this link.',
       };
     }
   }
