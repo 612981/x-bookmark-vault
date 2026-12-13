@@ -31,8 +31,6 @@ import { SakugaToggle } from './components/SakugaToggle';
 import { DropCard } from './components/DropCard';
 import { SiteFavicon } from './components/SiteFavicon';
 import { CommandPalette } from './components/CommandPalette';
-import { UnlockGate } from './components/UnlockGate';
-import { GATE_CONFIG } from './config/gateConfig';
 
 const SAVED_STORAGE_KEY = 'bookmark_vault_saved_v1';
 const PAGE_STEP = 48;
@@ -61,13 +59,6 @@ async function copyPlainText(text: string): Promise<void> {
 }
 
 export default function App() {
-  const [unlocked, setUnlocked] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(GATE_CONFIG.storageKey) === 'true';
-    } catch {
-      return false;
-    }
-  });
   const [selectedTopic, setSelectedTopic] = useState<'all' | TopicId>('all');
   const [nsfwEnabled, setNsfwEnabled] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -111,9 +102,8 @@ export default function App() {
     };
   }, []);
 
-  // Global ⌘K / Ctrl+K and '/' command search shortcuts (unlocked only)
+  // Global ⌘K / Ctrl+K and '/' command search shortcuts
   useEffect(() => {
-    if (!unlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -135,17 +125,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [unlocked, paletteOpen]);
-
-  const handleUnlock = useCallback(() => {
-    try {
-      localStorage.setItem(GATE_CONFIG.storageKey, 'true');
-    } catch {
-      // ignore storage errors
-    }
-    setUnlocked(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [paletteOpen]);
 
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
 
@@ -276,10 +256,6 @@ export default function App() {
 
   const activeAvailableTotal = nsfwEnabled ? VAULT_COUNTS.total : VAULT_COUNTS.sfw;
   const activeTopicMeta = selectedTopic === 'all' ? null : TOPIC_MAP[selectedTopic];
-
-  if (!unlocked) {
-    return <UnlockGate onUnlock={handleUnlock} />;
-  }
 
   return (
     <div id="top" className="min-h-[100dvh] flex flex-col">
