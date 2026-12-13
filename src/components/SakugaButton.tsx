@@ -34,6 +34,7 @@ export interface SakugaButtonProps {
   title?: string;
   ariaLabel?: string;
   disabled?: boolean;
+  fullWidth?: boolean;
   doneSignal?: number;
   isActive?: boolean;
   isNsfw?: boolean;
@@ -51,6 +52,7 @@ export function SakugaButton({
   title,
   ariaLabel,
   disabled = false,
+  fullWidth = false,
   doneSignal = 0,
   isActive = false,
   isNsfw = false,
@@ -229,7 +231,7 @@ export function SakugaButton({
   );
 
   return (
-    <span className="sakuga-wrap">
+    <span className={`sakuga-wrap${fullWidth ? ' w-full' : ''}`}>
       {isPrimary && <canvas ref={backCanvasRef} className="sakuga-back" aria-hidden="true" />}
       {href ? (
         <a
@@ -247,7 +249,7 @@ export function SakugaButton({
           onPointerCancel={handleRelease}
           onBlur={handleRelease}
           onClick={handleClick}
-          className={`sakuga-btn ${variantClass} ${className}`}
+          className={`sakuga-btn ${variantClass}${fullWidth ? ' w-full' : ''} ${className}`}
         >
           {content}
         </a>
@@ -266,7 +268,7 @@ export function SakugaButton({
           onPointerCancel={handleRelease}
           onBlur={handleRelease}
           onClick={handleClick}
-          className={`sakuga-btn ${variantClass} ${className}`}
+          className={`sakuga-btn ${variantClass}${fullWidth ? ' w-full' : ''} ${className}`}
         >
           {content}
         </button>

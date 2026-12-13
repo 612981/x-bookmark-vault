@@ -119,6 +119,12 @@ canvas.sakuga-fx-overlay {
   outline-offset: 2px;
 }
 
+.sakuga-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+  box-shadow: none;
+}
+
 .sakuga-btn--primary {
   padding: 13px 24px;
   font-size: 15px;

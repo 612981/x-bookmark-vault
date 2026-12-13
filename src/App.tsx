@@ -8,6 +8,7 @@ import {
   Compass,
   Copy,
   Flame,
+  LockKey,
   MagnifyingGlass,
   Rows,
   SealCheck,
@@ -31,6 +32,8 @@ import { SakugaToggle } from './components/SakugaToggle';
 import { DropCard } from './components/DropCard';
 import { SiteFavicon } from './components/SiteFavicon';
 import { CommandPalette } from './components/CommandPalette';
+import { UnlockGate } from './components/UnlockGate';
+import { GATE_CONFIG } from './config/gateConfig';
 
 const SAVED_STORAGE_KEY = 'bookmark_vault_saved_v1';
 const PAGE_STEP = 48;
@@ -59,6 +62,13 @@ async function copyPlainText(text: string): Promise<void> {
 }
 
 export default function App() {
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(GATE_CONFIG.storageKey) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [selectedTopic, setSelectedTopic] = useState<'all' | TopicId>('all');
   const [nsfwEnabled, setNsfwEnabled] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -102,8 +112,9 @@ export default function App() {
     };
   }, []);
 
-  // Global ⌘K / Ctrl+K and '/' command search shortcuts
+  // Global ⌘K / Ctrl+K and '/' command search shortcuts (unlocked only)
   useEffect(() => {
+    if (!unlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -125,7 +136,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [paletteOpen]);
+  }, [unlocked, paletteOpen]);
+
+  const handleUnlock = useCallback(() => {
+    try {
+      localStorage.setItem(GATE_CONFIG.storageKey, 'true');
+    } catch {
+      // ignore storage errors
+    }
+    setUnlocked(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
 
@@ -277,34 +298,43 @@ export default function App() {
             </span>
           </a>
 
-          {/* Raycast-Style ⌘K Command Palette Trigger */}
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Open quick command search (Ctrl+K or Command+K)"
-            className="hidden sm:inline-flex items-center justify-between gap-4 w-[240px] md:w-[290px] px-3 py-1.5 rounded-[9px] bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#1A56DB] text-[#64748B] hover:text-[#0B0D11] transition-colors cursor-pointer shadow-[0_1px_4px_rgba(11,13,17,0.04)]"
-          >
-            <span className="inline-flex items-center gap-2 text-[12.5px] font-medium truncate">
-              <MagnifyingGlass size={14} weight="bold" className="text-[#1A56DB] shrink-0" />
-              <span className="truncate">Quick jump {VAULT_COUNTS.total} sites...</span>
-            </span>
-            <kbd className="font-mono-tech text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[5px] bg-[#F7F8FA] border border-[#E2E7F0] text-[#475569] shrink-0">
-              ⌘K
-            </kbd>
-          </button>
-
-          <div className="flex items-center gap-2">
-            {/* Mobile Quick Search Icon */}
+          {/* Raycast-Style ⌘K Command Palette Trigger (unlocked only) */}
+          {unlocked ? (
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              aria-label="Open quick search"
-              className="sm:hidden inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-[#FFFFFF] border border-[#CBD5E1] text-[#0B0D11] cursor-pointer"
+              aria-label="Open quick command search (Ctrl+K or Command+K)"
+              className="hidden sm:inline-flex items-center justify-between gap-4 w-[240px] md:w-[290px] px-3 py-1.5 rounded-[9px] bg-[#FFFFFF] border border-[#CBD5E1] hover:border-[#1A56DB] text-[#64748B] hover:text-[#0B0D11] transition-colors cursor-pointer shadow-[0_1px_4px_rgba(11,13,17,0.04)]"
             >
-              <MagnifyingGlass size={15} weight="bold" />
+              <span className="inline-flex items-center gap-2 text-[12.5px] font-medium truncate">
+                <MagnifyingGlass size={14} weight="bold" className="text-[#1A56DB] shrink-0" />
+                <span className="truncate">Quick jump {VAULT_COUNTS.total} sites...</span>
+              </span>
+              <kbd className="font-mono-tech text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[5px] bg-[#F7F8FA] border border-[#E2E7F0] text-[#475569] shrink-0">
+                ⌘K
+              </kbd>
             </button>
+          ) : (
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#CBD5E1] font-mono-tech text-[11px] font-semibold text-[#475569]">
+              <LockKey size={13} weight="bold" className="text-[#1A56DB]" />
+              <span>Locked · 3 Steps</span>
+            </span>
+          )}
 
-            {savedIds.length > 0 && (
+          <div className="flex items-center gap-2">
+            {/* Mobile Quick Search Icon */}
+            {unlocked && (
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Open quick search"
+                className="sm:hidden inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-[#FFFFFF] border border-[#CBD5E1] text-[#0B0D11] cursor-pointer"
+              >
+                <MagnifyingGlass size={15} weight="bold" />
+              </button>
+            )}
+
+            {unlocked && savedIds.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
@@ -350,6 +380,10 @@ export default function App() {
       </header>
 
       <main className="flex-1">
+        {!unlocked ? (
+          <UnlockGate onUnlock={handleUnlock} />
+        ) : (
+          <>
         {/* HERO SECTION — Editorial Asymmetric Split */}
         <section className="max-w-[1300px] mx-auto px-4 sm:px-7 pt-9 sm:pt-12 lg:pt-14 pb-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -853,6 +887,8 @@ export default function App() {
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
 
       {/* Footer */}
@@ -880,13 +916,15 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Raycast-Style ⌘K Command Palette */}
-      <CommandPalette
-        open={paletteOpen}
-        nsfwEnabled={nsfwEnabled}
-        onClose={() => setPaletteOpen(false)}
-        onSelectDrop={(item) => jumpToDrop(item, 220)}
-      />
+      {/* Raycast-Style ⌘K Command Palette (unlocked only) */}
+      {unlocked && (
+        <CommandPalette
+          open={paletteOpen}
+          nsfwEnabled={nsfwEnabled}
+          onClose={() => setPaletteOpen(false)}
+          onSelectDrop={(item) => jumpToDrop(item, 220)}
+        />
+      )}
     </div>
   );
 }
